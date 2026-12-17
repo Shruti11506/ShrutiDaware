@@ -1,0 +1,555 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens: ink, bone and alta crimson.
+ * paper        page background (bone)
+ * card         raised surfaces (light bone)
+ * paper-deep   alternate section background
+ * ink          primary text and dark sections
+ * ink-soft     hairlines and raised surfaces on dark sections
+ * graphite     supporting text on bone (AA)
+ * rule         borders and separators
+ * accent       alta crimson: the one strong colour, used sparingly
+ * accent-soft  khaki bone: type and fills on dark sections
+ * slate        quiet details, scrollbar
+ * mist         supporting text on dark sections (AA)
+ */
+@theme {
+  --color-paper: #ece6d9;
+  --color-card: #f6f2ea;
+  --color-paper-deep: #e2dacb;
+  --color-ink: #121417;
+  --color-ink-soft: #2a2d31;
+  --color-graphite: #5b5648;
+  --color-rule: #cfc6b4;
+  --color-accent: #c8102e;
+  --color-accent-soft: #c9c2a6;
+  --color-slate: #8c8670;
+  --color-mist: #a39d86;
+
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+
+  --text-display: clamp(2.25rem, 8.6vw, 9rem);
+  --text-display--line-height: 0.88;
+  --text-title: clamp(2.5rem, 6.4vw, 6.25rem);
+  --text-title--line-height: 0.92;
+  --text-heading: clamp(1.75rem, 3.4vw, 3rem);
+  --text-heading--line-height: 1;
+
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    /* Keeps anchored headings clear of the sticky navigation bar. Smooth
+       scrolling is applied in JavaScript only for clicks, so loads,
+       refreshes and history navigation never animate. */
+    scroll-padding-top: 5.5rem;
+    /* The page's own scrollbar, styled quietly instead of the default. */
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-slate) transparent;
+  }
+
+  html::-webkit-scrollbar {
+    width: 8px;
+  }
+  html::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  html::-webkit-scrollbar-thumb {
+    background-color: color-mix(in srgb, var(--color-slate) 70%, transparent);
+    border-radius: 8px;
+    border: 2px solid var(--color-paper);
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-variation-settings: "wdth" 100;
+    font-feature-settings: "ss01", "tnum" 0;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--color-accent-soft);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  .on-ink :focus-visible {
+    outline-color: var(--color-accent-soft);
+  }
+}
+
+@layer utilities {
+  /* Archivo's width axis is the typographic signature of the site. */
+  .wide {
+    font-variation-settings: "wdth" 125;
+  }
+  .semiwide {
+    font-variation-settings: "wdth" 112;
+  }
+  .narrow {
+    font-variation-settings: "wdth" 75;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+
+  /* Paper grain: a tiny inline SVG noise tile, no network request. */
+  .grain {
+    position: relative;
+    isolation: isolate;
+  }
+  .grain::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.35;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.15 0 0 0 0 0.23 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+/*
+ * The hero's one orchestrated moment: scattered position fixes appear,
+ * correction vectors draw in, and the corrected estimate locks on.
+ */
+@keyframes fix-in {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes vector-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes lock-on {
+  0% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.fix-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fix-in 0.5s var(--ease-out-quart) both;
+}
+.fix-vector {
+  stroke-dasharray: 1;
+  animation: vector-draw 0.7s var(--ease-out-quart) both;
+}
+.fix-lock {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lock-on 0.8s var(--ease-out-quart) 1.7s both;
+}
+.fix-fade {
+  animation: fade 0.6s ease-out 2.2s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Scroll-driven motion                                                */
+/*                                                                     */
+/* `--p` (0–1) is written by the scroll engine (src/lib/scroll.ts).    */
+/* Every rule below falls back to its resting state when `--p` is      */
+/* missing: no JavaScript, reduced motion, or before hydration.        */
+/* Only transform, opacity and clip-path are animated.                 */
+/* ------------------------------------------------------------------ */
+
+/* Word-by-word headings */
+.rw {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0 0.04em 0.12em;
+  margin: 0 -0.04em -0.12em;
+}
+.rw-in {
+  display: inline-block;
+}
+.reveal-scroll .rw-in {
+  --t: clamp(0, calc(var(--p, 1) * 1.8 * var(--n) - var(--i)), 1);
+  transform: translate3d(0, calc((1 - var(--t)) * 100%), 0);
+  opacity: calc(0.25 + var(--t) * 0.75);
+}
+.reveal-load .rw-in {
+  animation: rw-up 0.9s var(--ease-out-quart) both;
+  animation-delay: calc(var(--i) * 75ms + 80ms);
+}
+@keyframes rw-up {
+  from {
+    transform: translate3d(0, 105%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Parallax. Set --px-y / --px-x on the element; --px-rest is the progress
+   at which it sits in its natural place (0.5 by default, 0 in the hero). */
+.px {
+  --px-rest: 0.5;
+  --px-y: 0px;
+  --px-x: 0px;
+  --px-r: 0deg;
+  transform: translate3d(
+      calc((var(--p, var(--px-rest)) - var(--px-rest)) * var(--px-x)),
+      calc((var(--p, var(--px-rest)) - var(--px-rest)) * var(--px-y)),
+      0
+    )
+    rotate(calc((var(--p, var(--px-rest)) - var(--px-rest)) * var(--px-r)));
+  will-change: transform;
+}
+.px-from-top {
+  --px-rest: 0;
+}
+
+/* Hero hands over: content eases back as the page moves on. */
+.hero-recede {
+  opacity: calc(1 - var(--p, 0) * 0.9);
+  transform: translate3d(0, calc(var(--p, 0) * 12vh), 0) scale(calc(1 - var(--p, 0) * 0.06));
+  transform-origin: 50% 0;
+}
+
+/* Dark sections open from a rounded inset to full bleed. */
+.clip-reveal {
+  clip-path: inset(0 calc((1 - var(--p, 1)) * 4vw) 0 round calc((1 - var(--p, 1)) * 3rem) calc((1 - var(--p, 1)) * 3rem) 0 0);
+}
+
+/* Lines that draw as you scroll. */
+.draw-y {
+  transform: scaleY(var(--p, 1));
+  transform-origin: top;
+}
+.draw-x {
+  transform: scaleX(var(--p, 1));
+  transform-origin: left;
+}
+
+/* Fade-and-rise tied to an element's own entry progress. */
+.rise {
+  --t: clamp(0, calc(var(--p, 1) * 2.6), 1);
+  opacity: var(--t);
+  transform: translate3d(0, calc((1 - var(--t)) * 40px), 0);
+}
+
+/* Slow turn, used for the Kathak motif. */
+.turn {
+  transform: rotate(calc(var(--p, 0.5) * 300deg - 150deg));
+}
+
+/* Pinned project panels: state changes are timed transitions, so they
+   play the same way forwards and backwards. */
+.story-panel {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 5vh, 0);
+  transition:
+    opacity 0.5s ease,
+    transform 0.8s var(--ease-out-quart),
+    visibility 0s linear 0.8s;
+}
+.story-panel[data-state="before"] {
+  transform: translate3d(0, -5vh, 0);
+}
+.story-panel[data-state="active"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.6s ease 0.15s,
+    transform 0.9s var(--ease-out-quart) 0.1s,
+    visibility 0s;
+}
+.story-panel [data-step] {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition:
+    opacity 0.5s ease,
+    transform 0.7s var(--ease-out-quart);
+}
+.story-panel[data-state="active"] [data-step] {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.2s;
+}
+.story-panel[data-state="active"] [data-step="1"] { transition-delay: 0.28s; }
+.story-panel[data-state="active"] [data-step="2"] { transition-delay: 0.36s; }
+.story-panel[data-state="active"] [data-step="3"] { transition-delay: 0.44s; }
+.story-panel[data-state="active"] [data-step="4"] { transition-delay: 0.52s; }
+.story-panel[data-state="active"] [data-step="5"] { transition-delay: 0.6s; }
+.story-panel .story-media figure {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.9s var(--ease-out-quart);
+}
+.story-panel[data-state="active"] .story-media figure {
+  clip-path: inset(0 0 0 0);
+  transition-delay: 0.15s;
+}
+.story-panel .story-media-inner {
+  transform: translate3d(0, calc((var(--lp, 0.5) - 0.5) * -36px), 0) scale(1.04);
+}
+.story-static .story-media-inner {
+  transform: translate3d(0, calc((var(--p, 0.5) - 0.5) * -40px), 0) scale(1.04);
+}
+
+/* Hover feedback for project previews. */
+.story-media figure {
+  transition: transform 0.6s var(--ease-out-quart);
+}
+.story-media:hover figure {
+  transform: translate3d(0, -6px, 0);
+}
+
+/* Scroll cue in the hero. */
+@keyframes cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  45% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  55% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+.scroll-cue {
+  animation: cue 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-panel,
+  .story-panel [data-step],
+  .story-panel .story-media figure {
+    transition: none !important;
+  }
+  .scroll-cue {
+    animation: none;
+  }
+}
+
+/* SatQuery: Earth-observation diagram */
+@keyframes geo-scan {
+  0% {
+    transform: translate3d(0, -40px, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 240px, 0);
+    opacity: 0;
+  }
+}
+.geo-scan {
+  animation: geo-scan 4.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.hero-notes li {
+  animation: fade 0.6s ease-out both;
+}
+.hero-notes li:nth-child(1) {
+  animation-delay: 1.1s;
+}
+.hero-notes li:nth-child(2) {
+  animation-delay: 1.3s;
+}
+
+/* SatQuery pipeline: nodes light up in order as the local progress grows.
+   --lp is the progress through the current pinned stage (0–1); stacked
+   layouts use the section's own --p. Both fall back to 1 (all lit). */
+.pipe {
+  --pp: var(--lp, var(--p, 1));
+}
+.pipe-line {
+  transform: scaleX(clamp(0, calc(var(--pp) * 1.4), 1));
+  transform-origin: left;
+}
+.pipe-node {
+  --on: clamp(0, calc(var(--pp) * 7 - var(--k)), 1);
+  opacity: calc(0.25 + var(--on) * 0.75);
+  transform: translate3d(0, calc((1 - var(--on)) * 16px), 0);
+}
+@media (max-width: 1023px) {
+  .pipe-line {
+    transform: scaleY(clamp(0, calc(var(--pp) * 1.4), 1));
+    transform-origin: top;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .geo-scan {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* Orbit hero: frame layout and the frame index */
+.orbit-frame {
+  max-width: 44rem;
+}
+@media (min-width: 1024px) {
+  .orbit-frame-right {
+    margin-left: auto;
+  }
+}
+/* Until the first animation frame runs, only the opening frame shows. */
+.orbit-live [data-sc]:not([data-sc="0"]) {
+  opacity: 0;
+}
+.orbit-nav {
+  flex-direction: column;
+  align-items: flex-end;
+}
+.orbit-nav button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  color: inherit;
+  cursor: pointer;
+}
+.orbit-tick {
+  display: block;
+  height: 1px;
+  width: 14px;
+  background: currentColor;
+  opacity: 0.45;
+  transition:
+    width 0.4s var(--ease-out-quart),
+    opacity 0.3s,
+    background-color 0.3s;
+}
+.orbit-lab {
+  opacity: 0;
+  transform: translateX(6px);
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+.orbit-nav button:hover .orbit-lab,
+.orbit-nav button:focus-visible .orbit-lab {
+  opacity: 1;
+  transform: none;
+}
+.orbit-nav button[aria-current="step"] .orbit-tick {
+  width: 34px;
+  opacity: 1;
+  background: var(--color-accent);
+}
+
+/* ------------------------------------------------------------------ */
+/* Text scanner: a light band sweeps across headings.                  */
+/* `.scan` on an element with plain text; `.scan-words` on a heading   */
+/* built from word spans (each word sweeps a beat after the last).     */
+/* The colour follows the text colour token in use.                    */
+/* ------------------------------------------------------------------ */
+.on-ink { --scan-color: var(--color-card); }
+.text-ink { --scan-color: var(--color-ink); }
+.text-card { --scan-color: var(--color-card); }
+.text-paper { --scan-color: var(--color-paper); }
+.text-accent { --scan-color: var(--color-accent); }
+.text-accent-soft { --scan-color: var(--color-accent-soft); }
+
+@keyframes scan {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+/* At rest headings are solid; the light only runs while hovered. */
+.scan:hover,
+.scan-words:hover .rw-in {
+  --scan-c: var(--scan-color, var(--color-ink));
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--scan-c) 52%, transparent) 0 40%,
+    var(--scan-c) 50%,
+    color-mix(in srgb, var(--scan-c) 52%, transparent) 60% 100%
+  );
+  background-size: 240% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: scan var(--scan-duration, 2.6s) ease-in-out infinite alternate;
+}
+.scan-words:hover .rw-in {
+  animation-delay: calc(var(--i, 0) * 0.14s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan:hover,
+  .scan-words:hover .rw-in {
+    animation: none !important;
+    background: none;
+    color: inherit;
+  }
+}

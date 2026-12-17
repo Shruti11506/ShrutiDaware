@@ -1,0 +1,79 @@
+=== npm install === 
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 329 packages, and audited 330 packages in 6m
+
+139 packages are looking for funding
+  run `npm fund` for details
+
+7 vulnerabilities (1 moderate, 6 high)
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+npm notice
+npm notice New major version of npm available! 11.10.0 -> 12.2.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.0
+npm notice To update run: npm install -g npm@12.2.0
+npm notice
+INSTALL_EXIT=0 
+=== lint === 
+
+> shruti-daware-portfolio@1.0.0 lint
+> next lint
+
+`next lint` is deprecated and will be removed in Next.js 16.
+For new projects, use create-next-app to choose your preferred linter.
+For existing projects, migrate to the ESLint CLI:
+npx @next/codemod@canary next-lint-to-eslint-cli .
+
+✔ No ESLint warnings or errors
+LINT_EXIT=0 
+=== typecheck === 
+
+> shruti-daware-portfolio@1.0.0 typecheck
+> tsc --noEmit
+
+TYPECHECK_EXIT=0 
+=== build === 
+
+> shruti-daware-portfolio@1.0.0 build
+> next build
+
+   ▲ Next.js 15.5.28
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 24.2s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/11) ...
+   Generating static pages (2/11) 
+   Generating static pages (5/11) 
+   Generating static pages (8/11) 
+ ✓ Generating static pages (11/11)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ○ /                                      174 B         112 kB
+├ ○ /_not-found                            133 B         103 kB
+├ ○ /icon.svg                                0 B            0 B
+├ ○ /opengraph-image                       133 B         103 kB
+├ ○ /robots.txt                            133 B         103 kB
+├ ○ /sitemap.xml                           133 B         103 kB
+└ ● /work/[slug]                           174 B         112 kB
+    ├ /work/navsure
+    ├ /work/dravai
+    └ /work/the-insurance-hub
++ First Load JS shared by all             103 kB
+  ├ chunks/255-b1e2483a7e02feee.js       46.6 kB
+  ├ chunks/4bd1b696-c023c6e3521b1417.js  54.2 kB
+  └ other shared chunks (total)          1.99 kB
+
+
+○  (Static)  prerendered as static content
+●  (SSG)     prerendered as static HTML (uses generateStaticParams)
+
+BUILD_EXIT=0 
+ALL_DONE 
