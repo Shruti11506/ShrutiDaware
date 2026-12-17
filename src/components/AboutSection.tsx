@@ -18,10 +18,10 @@ export function AboutSection() {
               <figure className="rise">
                 <div className="clip-reveal relative overflow-hidden rounded-[2px] bg-paper-deep">
                   <Image
-                    src="/about/shruti.webp"
-                    alt="Shruti Daware smiling, in a black blazer and white shirt against a plain light wall"
-                    width={786}
-                    height={1048}
+                    src="/about/shruti.jpg"
+                    alt="Shruti Daware speaking at a podium during a technical event at MGM's College of Engineering"
+                    width={1024}
+                    height={950}
                     sizes="(min-width: 1024px) 28vw, (min-width: 640px) 24rem, 90vw"
                     className="h-auto w-full"
                   />
